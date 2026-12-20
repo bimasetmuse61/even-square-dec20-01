@@ -19,13 +19,14 @@ def main():
     with open(os.path.join(input_dir, in_name), "rb") as f:
         data = f.read()
 
-    total = 0
-    for token in data.split():
-        # Last byte is the units digit; even digits are 0, 2, 4, 6, 8
-        # (byte values 48, 50, 52, 54, 56). Sign does not affect parity.
-        if token[-1] & 1 == 0:
-            value = int(token)
-            total += value * value
+    # Last byte is the units digit; even digits are 0, 2, 4, 6, 8 (byte
+    # values 48, 50, 52, 54, 56, all even), so byte parity is digit
+    # parity and the sign never matters. Odd tokens are skipped without
+    # conversion, however many digits they carry.
+    total = sum(
+        value * value
+        for value in (int(token) for token in data.split() if not token[-1] & 1)
+    )
 
     out_name = in_name[:-3] + ".out" if in_name.endswith(".in") else in_name + ".out"
     os.makedirs(output_dir, exist_ok=True)
